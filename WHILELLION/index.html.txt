@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHILELLION_1</title>
+  <style>
+    :root {
+      --bg: #08080a;
+      --fg: #f2f2f5;
+      --accent: #ff2e4c;
+      --dim: #6e6e7a;
+    }
+
+    body.p-red {
+      --bg: #120406;
+      --fg: #ffccd2;
+      --accent: #ff2a4b;
+      --dim: #8c4650;
+    }
+    body.p-blue {
+      --bg: #040b14;
+      --fg: #cce6ff;
+      --accent: #2ea8ff;
+      --dim: #466d8c;
+    }
+    body.p-green {
+      --bg: #041209;
+      --fg: #ccffdd;
+      --accent: #1aff66;
+      --dim: #468c5e;
+    }
+    body.p-yellow {
+      --bg: #121004;
+      --fg: #fff7cc;
+      --accent: #ffd500;
+      --dim: #8c7e46;
+    }
+    body.p-bubblegum {
+      --bg: #190a1e;
+      --fg: #ffe0f5;
+      --accent: #ff5ec4;
+      --dim: #8f4f7a;
+    }
+    body.p-contrast {
+      --bg: #000000;
+      --fg: #ffffff;
+      --accent: #ffff00;
+      --dim: #aaaaaa;
+    }
+    body.p-autumn {
+      --bg: #140b05;
+      --fg: #fae3c6;
+      --accent: #ff7714;
+      --dim: #8f6342;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Consolas", "Courier New", monospace;
+      border-radius: 0 !important;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .frame {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 580px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border: 3px solid var(--fg);
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+      padding: 22px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--fg);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .title .one {
+      background: var(--accent);
+      color: var(--bg);
+      padding: 0 6px;
+      margin-left: 2px;
+    }
+
+    .blink {
+      animation: blink 1s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    button {
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--fg);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    button.accent-btn {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    button.accent-btn:hover {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+    }
+
+    .palette-btn {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .palette-btn:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 2px solid var(--fg);
+      margin-bottom: 16px;
+      text-align: center;
+      background: var(--bg);
+    }
+
+    .hud div {
+      padding: 8px 4px;
+      border-right: 2px solid var(--fg);
+      font-size: 0.85rem;
+    }
+
+    .hud div:last-child {
+      border-right: none;
+    }
+
+    .hud strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .timer-bar-wrap {
+      width: 100%;
+      height: 8px;
+      border: 2px solid var(--fg);
+      margin-bottom: 18px;
+      background: var(--bg);
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.25s linear;
+    }
+
+    .prompt {
+      border-left: 4px solid var(--accent);
+      padding: 8px 0 8px 14px;
+      font-size: 1.1rem;
+      line-height: 1.45;
+      margin-bottom: 18px;
+      min-height: 56px;
+    }
+
+    .prompt-tag {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--dim);
+      margin-bottom: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--fg);
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .status {
+      min-height: 22px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .status.ok { color: var(--accent); }
+    .status.err { color: var(--fg); text-decoration: underline wavy var(--accent); }
+
+    .hidden { display: none !important; }
+
+    .rules {
+      border: 2px dashed var(--dim);
+      padding: 14px;
+      margin: 16px 0 20px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--fg);
+      background: var(--bg);
+    }
+
+    .rules span { color: var(--accent); font-weight: 700; }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .final-score {
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 10px 0 16px;
+      border-bottom: 2px solid var(--fg);
+      padding-bottom: 12px;
+    }
+
+    .summary {
+      list-style: none;
+      margin-bottom: 18px;
+    }
+
+    .summary li {
+      border: 2px solid var(--dim);
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      background: var(--bg);
+    }
+
+    .summary .q-line {
+      color: var(--dim);
+      margin-bottom: 4px;
+    }
+
+    .summary .a-line {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="frame">
+    <div class="top-bar">
+      <div class="title">WHILELLION<span class="one">_1</span><span class="blink">_</span></div>
+      <button class="palette-btn" id="themeBtn">[ ПАЛИТРА: ОБЫЧНАЯ ]</button>
+    </div>
+
+    <div id="startScreen">
+      <div class="prompt">
+        <span class="prompt-tag">// WHILE(1) TRIVIA LOOP</span>
+        Называй самые редкие варианты по игре <strong>While 1</strong>. Проведи курсор через полосу препятствий до конца цикла.
+      </div>
+      <div class="rules">
+        &gt; DAILY RUN: <span>3 случайных раунда</span> (обновляется каждый день)<br />
+        &gt; ТАЙМЕР: <span>25.0 сек</span> на создание петли<br />
+        &gt; ПРОГРЕСС: каждый ответ продвигает мышку дальше по трассе
+      </div>
+      <div class="btn-row">
+        <button class="accent-btn" id="startDailyBtn">▶ ЗАПУСК DAILY</button>
+        <button id="startPracticeBtn">∞ ТРЕНИРОВКА (15)</button>
+      </div>
+    </div>
+
+    <div id="gameScreen" class="hidden">
+      <div class="hud">
+        <div>LOOP<strong id="roundLabel">1/3</strong></div>
+        <div>SCORE<strong id="liveScore">0</strong></div>
+        <div>TIME<strong id="timerLabel">25s</strong></div>
+      </div>
+
+      <div class="timer-bar-wrap">
+        <div class="timer-bar-fill" id="timerBar"></div>
+      </div>
+
+      <div class="prompt">
+        <span class="prompt-tag" id="qTag">// INPUT REQUIRED</span>
+        <span id="questionText"></span>
+      </div>
+
+      <div class="input-row">
+        <input type="text" id="answerInput" placeholder="> ВВЕДИ ОТВЕТ..." autocomplete="off" />
+        <button class="accent-btn" id="submitBtn">ENTER</button>
+      </div>
+
+      <div class="status" id="feedbackMsg"></div>
+
+      <div class="btn-row" style="justify-content: space-between;">
+        <button id="skipBtn">BREAK (0 PTS)</button>
+        <button id="quitBtn" style="border-color: var(--dim); color: var(--dim);">В МЕНЮ</button>
+      </div>
+    </div>
+
+    <div id="resultScreen" class="hidden">
+      <div style="font-size: 0.85rem; color: var(--dim);" id="modeBadge">// LOOP TERMINATED</div>
+      <div class="final-score" id="finalScore">0 PTS</div>
+      <ul class="summary" id="summaryList"></ul>
+      <div class="btn-row">
+        <button class="accent-btn" id="shareBtn">СКОПИРОВАТЬ РЕЗУЛЬТАТ</button>
+        <button id="backHomeBtn">НА ГЛАВНУЮ</button>
+      </div>
+      <div style="margin-top: 10px; font-size: 0.82rem; color: var(--accent);" id="copyStatus"></div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1,
+        question: "Назовите цветовую палитру из демо-версии",
+        answers: [
+          { label: "Бабблгам / Bubblegum", points: 10, aliases: ["бабблгам", "баблгам", "бабл гам", "bubblegum", "bubble gum"] },
+          { label: "Красный / Red", points: 10, aliases: ["красный", "red"] },
+          { label: "Синий / Blue", points: 10, aliases: ["синий", "голубой", "blue"] },
+          { label: "Зелёный / Green", points: 10, aliases: ["зеленый", "green"] },
+          { label: "Жёлтый / Yellow", points: 10, aliases: ["желтый", "yellow"] },
+          { label: "Обычный расклад / Default", points: 10, aliases: ["обычный расклад", "обычный", "обычная", "стандартный", "стандарт", "default", "normal"] },
+          { label: "Высокий контраст / High Contrast", points: 20, aliases: ["высокий контраст", "контраст", "high contrast", "contrast"] },
+          { label: "Осень / Autumn", points: 30, aliases: ["осень", "осенний", "autumn", "fall"] }
+        ]
+      },
+      {
+        id: 2,
+        question: "Назовите локализатора игры",
+        answers: [
+          { label: "vitor caires", points: 250, aliases: ["vitor caires", "vitor", "caires", "витор кайрес"] },
+          { label: "pauze", points: 250, aliases: ["pauze", "pause", "паузе"] },
+          { label: "tygore", points: 250, aliases: ["tygore", "тайгор"] },
+          { label: "autonick", points: 250, aliases: ["autonick", "auto nick", "автоник"] },
+          { label: "Jordan Gallegos", points: 250, aliases: ["jordan gallegos", "jordan", "gallegos", "джордан галлегос"] },
+          { label: "howllie", points: 250, aliases: ["howllie", "howlie", "хаули"] },
+          { label: "niki li", points: 250, aliases: ["niki li", "nikili", "ники ли"] },
+          { label: "mintice", points: 250, aliases: ["mintice", "mint ice", "минтайс"] }
+        ]
+      },
+      {
+        id: 3,
+        question: "Назовите язык, на который переведена игра",
+        answers: [
+          { label: "Русский", points: 10, aliases: ["русский", "russian", "ру"] },
+          { label: "Английский", points: 10, aliases: ["английский", "english", "en"] },
+          { label: "Бразильский (португальский)", points: 20, aliases: ["бразильский", "португальский", "brazilian", "portuguese", "pt-br"] },
+          { label: "Японский", points: 20, aliases: ["японский", "japanese", "jp"] },
+          { label: "Китайский", points: 20, aliases: ["китайский", "chinese", "zh"] },
+          { label: "Испанский", points: 30, aliases: ["испанский", "spanish", "es"] },
+          { label: "Немецкий", points: 40, aliases: ["немецкий", "german", "de"] },
+          { label: "Корейский (Южная / Северная Корея)", points: 60, aliases: ["корейский", "северная корея", "южная корея", "корея", "korean", "korea", "north korea", "south korea"] }
+        ]
+      },
+      {
+        id: 4,
+        question: "Назовите название набора уровней",
+        answers: [
+          { label: "STARTING SETUP", points: 10, aliases: ["starting setup", "стартовый набор"] },
+          { label: "ROBOTICS OF THE FUTURE", points: 20, aliases: ["robotics of the future", "robotics"] },
+          { label: "INDEX ERROR", points: 20, aliases: ["index error", "indexerror"] },
+          { label: "OVERCLOCKED", points: 30, aliases: ["overclocked", "overclock"] },
+          { label: "TERMINAL", points: 40, aliases: ["terminal"] }
+        ]
+      },
+      {
+        id: 5,
+        question: "Назовите название любого уровня из набора STARTING SETUP",
+        answers: [
+          { label: "Hello World", points: 10, aliases: ["hello world", "helloworld"] },
+          { label: "Tunelling", points: 30, aliases: ["tunelling", "tunneling", "туннелинг"] },
+          { label: "Moving Components / Hazards", points: 30, aliases: ["moving components", "moving hazards"] },
+          { label: "Get Function", points: 30, aliases: ["get function", "getfunction", "get"] },
+          { label: "Sequence", points: 30, aliases: ["sequence"] },
+          { label: "Queue", points: 60, aliases: ["queue"] },
+          { label: "Binary", points: 80, aliases: ["binary"] },
+          { label: "Switch Statement", points: 100, aliases: ["switch statement", "switch"] }
+        ]
+      },
+      {
+        id: 6,
+        question: "Назовите название любого уровня из STARTING SETUP ЭКСПЕРТ",
+        answers: [
+          { label: "Corridor", points: 30, aliases: ["corridor", "коридор"] },
+          { label: "Off The Beaten Path", points: 80, aliases: ["off the beaten path"] },
+          { label: "RAM", points: 80, aliases: ["ram", "озу"] },
+          { label: "SURFACE ROUGHNESS", points: 100, aliases: ["surface roughness"] }
+        ]
+      },
+      {
+        id: 7,
+        question: "Назовите разработчика или издателя игры While 1",
+        answers: [
+          { label: "Vermillion", points: 100, aliases: ["vermillion", "vermilion", "вермиллион", "вермилион"] }
+        ]
+      },
+      {
+        id: 8,
+        question: "Назовите режим сложности (набор уровней для каждого трека) в While 1",
+        answers: [
+          { label: "Normal", points: 15, aliases: ["normal", "нормал", "обычный", "нормальный"] },
+          { label: "Expert", points: 35, aliases: ["expert", "эксперт"] }
+        ]
+      },
+      {
+        id: 9,
+        question: "Назовите основную игровую механику или объект из правил демки",
+        answers: [
+          { label: "Не касаться стен (Don't touch the walls)", points: 15, aliases: ["не касаться стен", "стены", "dont touch the walls", "walls"] },
+          { label: "Создать петлю (Create a loop)", points: 25, aliases: ["петля", "создать петлю", "круг", "loop", "create a loop"] },
+          { label: "Сбор частиц (Particles)", points: 50, aliases: ["частицы", "сбор частиц", "particles", "collectibles"] },
+          { label: "Препятствия в такт музыке", points: 40, aliases: ["препятствия", "ритм", "музыка", "obstacles", "синхронизация с музыкой"] }
+        ]
+      },
+      {
+        id: 10,
+        question: "Назовите одно из чисел из описания демки (уровни, палитры или требования)",
+        answers: [
+          { label: "24 (уровня Normal в демке)", points: 40, aliases: ["24", "двадцать четыре"] },
+          { label: "8 (уровней Expert в демке)", points: 50, aliases: ["8", "восемь"] },
+          { label: "9 (разблокируемых палитр в демке)", points: 45, aliases: ["9", "девять"] },
+          { label: "32 МБ (минимальная ОЗУ / RAM)", points: 80, aliases: ["32", "32 мб", "32 mb"] },
+          { label: "128 МБ (место на диске или видеопамять)", points: 70, aliases: ["128", "128 мб", "128 mb"] },
+          { label: "64 МБ (рекомендуемая ОЗУ / RAM)", points: 90, aliases: ["64", "64 мб", "64 mb"] }
+        ]
+      },
+      {
+        id: 11,
+        question: "Назовите устройство ввода, которым целиком управляется игра",
+        answers: [
+          { label: "Мышь (Mouse-only)", points: 10, aliases: ["мышь", "мышка", "мышью", "mouse", "mouse only", "mouse-only"] }
+        ]
+      },
+      {
+        id: 12,
+        question: "Назовите жанр или пользовательский тег While 1 в Steam",
+        answers: [
+          { label: "Экшен / Action", points: 10, aliases: ["экшен", "экшн", "action"] },
+          { label: "Инди / Indie", points: 10, aliases: ["инди", "indie"] },
+          { label: "Минимализм / Minimalist", points: 20, aliases: ["минимализм", "minimalist", "minimal"] },
+          { label: "Музыка / Rhythm", points: 25, aliases: ["музыка", "музыкальная", "ритм", "music", "rhythm"] },
+          { label: "Аркада / Arcade", points: 20, aliases: ["аркада", "arcade"] },
+          { label: "Программирование / Programming", points: 45, aliases: ["программирование", "код", "programming"] },
+          { label: "80-е / 90-е / Ретро / Олдскул", points: 50, aliases: ["80-е", "90-е", "ретро", "олдскул", "retro", "oldschool", "80s", "90s"] },
+          { label: "Пиксельная графика / Pixel Graphics", points: 35, aliases: ["пиксельная графика", "пиксели", "pixel", "pixel graphics"] }
+        ]
+      },
+      {
+        id: 13,
+        question: "Назовите дату выхода демо-версии или полной версии While 1 (в 2026 году)",
+        answers: [
+          { label: "1 сентября (выход Demo)", points: 75, aliases: ["1 сентября", "1 сен", "september 1", "sep 1", "01.09"] },
+          { label: "3 декабря (релиз полной игры)", points: 65, aliases: ["3 декабря", "3 дек", "december 3", "dec 3", "03.12"] }
+        ]
+      },
+      {
+        id: 14,
+        question: "Назовите эпоху браузерных игр, которой вдохновлён геймплей While 1",
+        answers: [
+          { label: "Flash-эра (Flash-игры)", points: 45, aliases: ["flash", "флеш", "флэш", "flash-era", "флеш игры", "флеш-игры"] }
+        ]
+      },
+      {
+        id: 15,
+        question: "Назовите язык интерфейса полной версии, которого не было в списке 3-го вопроса",
+        answers: [
+          { label: "Французский", points: 35, aliases: ["французский", "french", "fr"] },
+          { label: "Польский", points: 60, aliases: ["польский", "polish", "pl"] },
+          { label: "Украинский", points: 55, aliases: ["украинский", "ukrainian", "uk", "ua"] },
+          { label: "Турецкий", points: 50, aliases: ["турецкий", "turkish", "tr"] },
+          { label: "Вьетнамский", points: 75, aliases: ["вьетнамский", "vietnamese", "vi"] },
+          { label: "Шведский", points: 80, aliases: ["шведский", "swedish", "sv"] },
+          { label: "Финский", points: 85, aliases: ["финский", "finnish", "fi"] },
+          { label: "Румынский", points: 90, aliases: ["румынский", "romanian", "ro"] }
+        ]
+      }
+    ];
+
+    const DAILY_ROUND_COUNT = 3;
+    const ROUND_SECONDS = 25;
+
+    const THEMES = [
+      { name: "ОБЫЧНАЯ", cls: "" },
+      { name: "КРАСНЫЙ", cls: "p-red" },
+      { name: "СИНИЙ", cls: "p-blue" },
+      { name: "ЗЕЛЁНЫЙ", cls: "p-green" },
+      { name: "ЖЁЛТЫЙ", cls: "p-yellow" },
+      { name: "БАББЛГАМ", cls: "p-bubblegum" },
+      { name: "КОНТРАСТ", cls: "p-contrast" },
+      { name: "ОСЕНЬ", cls: "p-autumn" }
+    ];
+    let themeIdx = 0;
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      document.body.className = THEMES[themeIdx].cls;
+      document.getElementById("themeBtn").textContent = `[ ПАЛИТРА: ${THEMES[themeIdx].name} ]`;
+    });
+    // ==========================================
+    // ФОНОВАЯ ПОЛОСА ПРЕПЯТСТВИЙ С МЫШКОЙ
+    // ==========================================
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let bgProgress = 0.08;
+    let targetProgress = 0.08;
+    let scrollOffset = 0;
+    let dashTimer = 0;
+    let hitTimer = 0;
+    let sparks = [];
+    let trail = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function spawnSparks(x, y, count, isGood) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.5 + Math.random() * 4;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          isGood
+        });
+      }
+    }
+
+    function getTrackY(worldX, h) {
+      return (
+        h * 0.5 +
+        Math.sin(worldX * 0.0045) * (h * 0.24) +
+        Math.cos(worldX * 0.011) * (h * 0.08)
+      );
+    }
+
+    function drawBackgroundLoop() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const styles = getComputedStyle(document.body);
+      const bgCol = styles.getPropertyValue("--bg").trim() || "#08080a";
+      const fgCol = styles.getPropertyValue("--fg").trim() || "#f2f2f5";
+      const accCol = styles.getPropertyValue("--accent").trim() || "#ff2e4c";
+      const dimCol = styles.getPropertyValue("--dim").trim() || "#6e6e7a";
+
+      // Плавное приближение прогресса мышки к цели
+      bgProgress += (targetProgress - bgProgress) * 0.04;
+      const speed = 2.2 + bgProgress * 5.5 + (dashTimer > 0 ? 7 : 0);
+      scrollOffset += speed;
+      if (dashTimer > 0) dashTimer--;
+      if (hitTimer > 0) hitTimer--;
+
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(0, 0, w, h);
+
+      // Сетка фона
+      ctx.strokeStyle = dimCol;
+      ctx.globalAlpha = 0.12;
+      ctx.lineWidth = 1;
+      const gridSize = 32;
+      const gxOff = -(scrollOffset * 0.35) % gridSize;
+      for (let x = gxOff; x < w; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y < h; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Коридор (верхняя и нижняя стены в стиле While 1)
+      const corridorHalf = Math.max(70, h * 0.19);
+      ctx.strokeStyle = fgCol;
+      ctx.globalAlpha = 0.28;
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      for (let sx = 0; sx <= w + 20; sx += 16) {
+        const wy = getTrackY(sx + scrollOffset, h) - corridorHalf;
+        if (sx === 0) ctx.moveTo(sx, wy);
+        else ctx.lineTo(sx, wy);
+      }
+      ctx.stroke();
+
+      ctx.beginPath();
+      for (let sx = 0; sx <= w + 20; sx += 16) {
+        const wy = getTrackY(sx + scrollOffset, h) + corridorHalf;
+        if (sx === 0) ctx.moveTo(sx, wy);
+        else ctx.lineTo(sx, wy);
+      }
+      ctx.stroke();
+
+      // Препятствия-блоки и частицы вдоль трассы
+      const step = 220;
+      const firstBlock = Math.floor(scrollOffset / step) * step;
+      for (let bx = firstBlock; bx < scrollOffset + w + step; bx += step) {
+        const screenX = bx - scrollOffset;
+        const centerY = getTrackY(bx, h);
+        const idx = Math.round(bx / step);
+        const isTopObstacle = idx % 2 === 0;
+        const obsY = isTopObstacle ? centerY - corridorHalf * 0.55 : centerY + corridorHalf * 0.55;
+
+        // Препятствие (ромб / пила)
+        ctx.save();
+        ctx.translate(screenX, obsY);
+        ctx.rotate((scrollOffset * 0.02) * (isTopObstacle ? 1 : -1));
+        ctx.strokeStyle = accCol;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-11, -11, 22, 22);
+        ctx.restore();
+
+        // Частица для сбора на противоположной стороне
+        const partY = isTopObstacle ? centerY + corridorHalf * 0.42 : centerY - corridorHalf * 0.42;
+        ctx.fillStyle = fgCol;
+        ctx.globalAlpha = 0.45;
+        ctx.fillRect(screenX + 85, partY - 3, 6, 6);
+      }
+      ctx.globalAlpha = 1;
+
+      // Позиция мышки по горизонтали зависит от прогресса (от 10% до 88% экрана)
+      const mouseX = w * (0.1 + bgProgress * 0.78);
+      const mouseWorldX = mouseX + scrollOffset;
+      const mouseY =
+        getTrackY(mouseWorldX, h) +
+        Math.sin(scrollOffset * 0.03) * (corridorHalf * 0.35);
+
+      // Шлейф за курсором
+      trail.push({ x: mouseX, y: mouseY });
+      if (trail.length > 26) trail.shift();
+      for (let i = 0; i < trail.length; i++) {
+        trail[i].x -= speed * 0.85;
+      }
+
+      if (trail.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(trail[0].x, trail[0].y);
+        for (let i = 1; i < trail.length; i++) {
+          ctx.lineTo(trail[i].x, trail[i].y);
+        }
+        ctx.strokeStyle = hitTimer > 0 ? fgCol : accCol;
+        ctx.lineWidth = dashTimer > 0 ? 4 : 2;
+        ctx.globalAlpha = 0.75;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Пиксельный курсор мыши
+      ctx.save();
+      ctx.translate(mouseX, mouseY);
+      const tilt = Math.cos(scrollOffset * 0.03) * 0.25;
+      ctx.rotate(tilt);
+
+      ctx.fillStyle = hitTimer > 0 ? fgCol : accCol;
+      ctx.strokeStyle = fgCol;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.lineTo(-10, -9);
+      ctx.lineTo(-5, 0);
+      ctx.lineTo(-10, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Искры при рывке или ударе
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.life -= 0.035;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = s.isGood ? accCol : fgCol;
+        ctx.globalAlpha = s.life;
+        ctx.fillRect(s.x - 2, s.y - 2, 4, 4);
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(drawBackgroundLoop);
+    }
+    requestAnimationFrame(drawBackgroundLoop);
+    function normalize(str) {
+      return str
+        .toLowerCase()
+        .replace(/ё/g, "е")
+        .replace(/[^a-zа-я0-9\s-]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = [];
+      for (let i = 0; i <= m; i++) {
+        dp[i] = [i];
+      }
+      for (let j = 0; j <= n; j++) {
+        dp[0][j] = j;
+      }
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function findMatch(userInput, questionObj) {
+      const clean = normalize(userInput);
+      if (!clean) return null;
+
+      for (const ans of questionObj.answers) {
+        for (const alias of ans.aliases) {
+          if (normalize(alias) === clean) return ans;
+        }
+      }
+
+      if (clean.length >= 5) {
+        for (const ans of questionObj.answers) {
+          for (const alias of ans.aliases) {
+            const normAlias = normalize(alias);
+            const maxDist = normAlias.length >= 8 ? 2 : 1;
+            if (levenshtein(clean, normAlias) <= maxDist) return ans;
+          }
+        }
+      }
+      return null;
+    }
+
+    function getDailyQuestions() {
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      let seed = 0;
+      for (let i = 0; i < dateStr.length; i++) {
+        seed = (seed * 31 + dateStr.charCodeAt(i)) >>> 0;
+      }
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+      const pool = QUESTIONS.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+      }
+      return pool.slice(0, DAILY_ROUND_COUNT);
+    }
+
+    let activeQuestions = [];
+    let currentIdx = 0;
+    let totalScore = 0;
+    let timeLeft = ROUND_SECONDS;
+    let timerId = null;
+    let results = [];
+    let isDailyMode = true;
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const answerInput = document.getElementById("answerInput");
+    const feedbackMsg = document.getElementById("feedbackMsg");
+
+    function startGame(daily) {
+      isDailyMode = daily;
+      activeQuestions = daily ? getDailyQuestions() : QUESTIONS.slice();
+      currentIdx = 0;
+      totalScore = 0;
+      results = [];
+      targetProgress = 0.05;
+
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      loadRound();
+    }
+
+    function loadRound() {
+      clearInterval(timerId);
+      const q = activeQuestions[currentIdx];
+      timeLeft = ROUND_SECONDS;
+
+      document.getElementById("roundLabel").textContent = `${currentIdx + 1}/${activeQuestions.length}`;
+      document.getElementById("liveScore").textContent = totalScore;
+      document.getElementById("qTag").textContent = `// QUERY #${q.id}`;
+      document.getElementById("questionText").textContent = q.question;
+      feedbackMsg.textContent = "";
+      feedbackMsg.className = "status";
+      answerInput.value = "";
+      answerInput.focus();
+
+      updateTimerUI();
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          finishRound(null, "TIME OUT // ПЕТЛЯ ПРЕРВАНА");
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      document.getElementById("timerLabel").textContent = `${timeLeft}s`;
+      const pct = Math.max(0, (timeLeft / ROUND_SECONDS) * 100);
+      document.getElementById("timerBar").style.width = `${pct}%`;
+    }
+
+    function checkAnswer() {
+      const q = activeQuestions[currentIdx];
+      const match = findMatch(answerInput.value, q);
+
+      if (!match) {
+        feedbackMsg.textContent = "ERR: НЕ НАЙДЕНО В БАЗЕ. ПОПРОБУЙ ЕЩЁ РАЗ.";
+        feedbackMsg.className = "status err";
+        hitTimer = 14;
+        spawnSparks(canvas.width * (0.1 + bgProgress * 0.78), canvas.height * 0.5, 10, false);
+        answerInput.select();
+        return;
+      }
+
+      finishRound(match, `OK // ${match.label} (+${match.points} PTS)`);
+    }
+
+    function finishRound(matchedAnswer, statusText) {
+      clearInterval(timerId);
+      const q = activeQuestions[currentIdx];
+      const pts = matchedAnswer ? matchedAnswer.points : 0;
+      totalScore += pts;
+
+      // Продвигаем мышку по полосе препятствий в зависимости от раунда и успеха
+      const ratio = (currentIdx + 1) / activeQuestions.length;
+      if (matchedAnswer) {
+        targetProgress = Math.min(1, ratio * 0.85 + Math.min(0.15, pts / 1000));
+        dashTimer = 28;
+        spawnSparks(canvas.width * (0.1 + bgProgress * 0.78), canvas.height * 0.5, 22, true);
+      } else {
+        targetProgress = Math.max(0.05, ratio * 0.6);
+        hitTimer = 24;
+        spawnSparks(canvas.width * (0.1 + bgProgress * 0.78), canvas.height * 0.5, 18, false);
+      }
+
+      const sorted = q.answers.slice().sort((a, b) => b.points - a.points);
+      const rarest = sorted[0];
+
+      results.push({
+        question: q.question,
+        userAnswer: matchedAnswer ? matchedAnswer.label : "— (ПРОПУСК)",
+        points: pts,
+        rarestExample: `${rarest.label} (${rarest.points} PTS)`
+      });
+
+      feedbackMsg.textContent = statusText;
+      feedbackMsg.className = matchedAnswer ? "status ok" : "status err";
+
+      setTimeout(() => {
+        currentIdx++;
+        if (currentIdx < activeQuestions.length) {
+          loadRound();
+        } else {
+          showResults();
+        }
+      }, 850);
+    }
+
+    function showResults() {
+      gameScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      document.getElementById("modeBadge").textContent = isDailyMode ? "// DAILY LOOP COMPLETE" : "// PRACTICE COMPLETE";
+      document.getElementById("finalScore").textContent = `${totalScore} PTS`;
+      document.getElementById("copyStatus").textContent = "";
+
+      const list = document.getElementById("summaryList");
+      list.innerHTML = "";
+      results.forEach((r, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div class="q-line">[${i + 1}] ${r.question}</div>
+          <div class="a-line">
+            <span>${r.userAnswer}</span>
+            <span style="color: var(--accent)">+${r.points}</span>
+          </div>
+          <div style="font-size: 0.76rem; color: var(--dim); margin-top: 4px;">
+            MAX RARITY: ${r.rarestExample}
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById("startDailyBtn").addEventListener("click", () => startGame(true));
+    document.getElementById("startPracticeBtn").addEventListener("click", () => startGame(false));
+    document.getElementById("submitBtn").addEventListener("click", checkAnswer);
+    document.getElementById("skipBtn").addEventListener("click", () => finishRound(null, "BREAK // РАУНД ПРОПУЩЕН"));
+    document.getElementById("quitBtn").addEventListener("click", () => {
+      clearInterval(timerId);
+      targetProgress = 0.08;
+      gameScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    });
+    document.getElementById("backHomeBtn").addEventListener("click", () => {
+      targetProgress = 0.08;
+      resultScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    });
+
+    answerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkAnswer();
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", () => {
+      const blocks = results
+        .map((r) => {
+          if (r.points >= 100) return "🟪";
+          if (r.points >= 60) return "🟨";
+          if (r.points > 0) return "🟩";
+          return "⬛";
+        })
+        .join("");
+
+      const text = `WHILELLION_1 [${isDailyMode ? "DAILY" : "PRACTICE"}]\nSCORE: ${totalScore} PTS\n${blocks}`;
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById("copyStatus").textContent = "СКОПИРОВАНО В БУФЕР ОБМЕНА!";
+      });
+    });
+  </script>
+</body>
+</html>
